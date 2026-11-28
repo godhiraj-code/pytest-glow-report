@@ -8,6 +8,8 @@
 
 **HTML and JSON test reports for pytest and unittest**
 
+Featured in **[PyCoder’s Weekly #762](https://pycoders.com/issues/762)** (November 24, 2026), under Projects & Code.
+
 [Quickstart](#quickstart) • [Features](#features) • [Installation](#installation) • [pytest](#pytest) • [unittest](#unittest) • [Configuration](#configuration) • [Test-context API](#test-context-api)
 
 </div>
