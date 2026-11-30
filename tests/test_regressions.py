@@ -117,9 +117,9 @@ def test_wheel_has_current_version_and_no_stale_module(tmp_path):
     wheel = next(tmp_path.glob("*.whl"))
     with zipfile.ZipFile(wheel) as archive:
         assert "beautiful_report/_version.py" not in archive.namelist()
-        metadata = archive.read("pytest_glow_report-0.1.4.dist-info/METADATA").decode()
-        assert "Version: 0.1.4\n" in metadata
-        assert b'__version__ = "0.1.4"' in archive.read("beautiful_report/__init__.py")
+        metadata = archive.read("pytest_glow_report-0.1.5.dist-info/METADATA").decode()
+        assert "Version: 0.1.5\n" in metadata
+        assert b'__version__ = "0.1.5"' in archive.read("beautiful_report/__init__.py")
     assert not (ROOT / "src/beautiful_report/_version.py").exists()
     for source in (ROOT / "src").rglob("*.py"):
         assert not re.search(r"(?:from|import)\s+[.\w]*_version\b", source.read_text(encoding="utf-8"))
