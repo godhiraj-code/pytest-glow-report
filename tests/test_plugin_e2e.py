@@ -1,5 +1,6 @@
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 from pathlib import Path
@@ -171,3 +172,56 @@ def test_collection_error_cannot_report_all_passing(tmp_path):
     data = load_report(report_dir)
     assert data["summary"]["failed"] == 1
     assert "pytest session" in data["tests"][0]["nodeid"]
+
+
+TWO_TESTS_WITH_CONTEXT = """
+from beautiful_report import report
+
+@report.step("step one")
+def one():
+    report.log("log from one")
+
+@report.step("step two")
+def two():
+    report.log("log from two")
+
+def test_one():
+    one()
+
+def test_two():
+    two()
+"""
+
+
+def history_rows(report_dir):
+    with sqlite3.connect(report_dir / "history.sqlite") as conn:
+        return conn.execute("SELECT passed, failed, skipped, errors FROM runs").fetchall()
+
+
+def assert_two_tests_with_context(report_dir):
+    data = load_report(report_dir)
+    assert data["summary"]["passed"] == 2
+    assert data["summary"]["total"] == 2
+    tests = {test["nodeid"].split("::")[-1]: test for test in data["tests"]}
+    assert set(tests) == {"test_one", "test_two"}
+    for name, label in (("test_one", "one"), ("test_two", "two")):
+        assert [step["name"] for step in tests[name]["steps"]] == ["step " + label]
+        assert len(tests[name]["logs"]) == 1
+        assert "log from " + label in tests[name]["logs"][0]
+
+
+def test_serial_run_adds_one_history_entry(tmp_path):
+    completed, report_dir = run_pytest(tmp_path, TWO_TESTS_WITH_CONTEXT)
+
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    assert history_rows(report_dir) == [(2, 0, 0, 0)]
+    assert_two_tests_with_context(report_dir)
+
+
+def test_xdist_run_adds_one_history_entry_with_worker_context(tmp_path):
+    pytest.importorskip("xdist")
+    completed, report_dir = run_pytest(tmp_path, TWO_TESTS_WITH_CONTEXT, "-p", "xdist.plugin", "-n", "2")
+
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    assert history_rows(report_dir) == [(2, 0, 0, 0)]
+    assert_two_tests_with_context(report_dir)
