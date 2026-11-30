@@ -8,6 +8,8 @@ import pytest
 from .core import ReportBuilder
 
 _builder: Optional[ReportBuilder] = None
+# True on pytest-xdist workers: they record step context for the controller but write no report.
+_worker_context_only = False
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
@@ -40,10 +42,21 @@ def pytest_addhooks(pluginmanager: pytest.PytestPluginManager) -> None:
     pluginmanager.add_hookspecs(hooks)
 
 
+def _is_xdist_worker(config: pytest.Config) -> bool:
+    return hasattr(config, "workerinput")
+
+
 def pytest_configure(config: pytest.Config) -> None:
-    global _builder
+    global _builder, _worker_context_only
     _builder = None
+    _worker_context_only = False
     if not config.getoption("glow_report"):
+        return
+
+    if _is_xdist_worker(config):
+        # The xdist controller receives every worker report, including the
+        # attached step context, and writes the single report and history row.
+        _worker_context_only = True
         return
 
     _builder = ReportBuilder(output_dir=config.getoption("report_dir"))
@@ -56,7 +69,7 @@ def pytest_runtest_protocol(
 ) -> Generator[None, None, None]:
     """Keep report context active across setup, call, and teardown."""
     del nextitem
-    if _builder is None:
+    if _builder is None and not _worker_context_only:
         yield
         return
 
