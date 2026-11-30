@@ -2,7 +2,7 @@
 pytest-glow-report: Beautiful, glowing HTML test reports.
 """
 
-__version__ = "0.1.4"
+__version__ = "0.1.5"
 from .core import ReportBuilder
 from .decorators import report
 

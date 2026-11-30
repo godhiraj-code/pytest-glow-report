@@ -211,6 +211,7 @@ The driver must provide either `get_screenshot_as_png()` or a synchronous `scree
 - `history.sqlite` stores aggregate run counts and duration. The HTML and JSON outputs show up to the 10 most recent rows from that database.
 - Reusing a report directory updates its history. Deleting or changing the directory starts a new history database.
 - Each run replaces `report.html` and `report.json` in the selected directory.
+- With pytest-xdist (for example `-n 2`), only the main pytest process writes the report and history, so each run adds one history entry. Steps, logs and screenshots from every worker appear in that one report.
 
 Generated reports can contain test names, tracebacks, captured output, custom logs, metadata, and screenshots. Treat them as potentially sensitive CI artifacts and review them before sharing.
 

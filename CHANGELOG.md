@@ -4,13 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-11-30
+
 ### Fixed
 - With pytest-xdist, only the controller process writes the report and history, so one run adds one history entry. Steps, logs and screenshots from each worker still reach the final report.
 
 ### Changed
 - Require Python 3.10 or newer, matching the supported CI matrix. Remove Python 3.8/3.9 classifiers and align documentation, Ruff and tox targets.
 
-## [0.1.4] - Unreleased
+## [0.1.4] - 2026-10-25
 
 ### Fixed
 - Serialize history schema migration with `BEGIN IMMEDIATE`, re-check columns under the lock, and safely handle an already-added errors column without hiding unrelated database errors.
